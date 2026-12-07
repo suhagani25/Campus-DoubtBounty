@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+psycopg[binary]
+psycopg2-binary
+python-dotenv
+PyJWT
+bcrypt
+pydantic
+httpx
+pytest
