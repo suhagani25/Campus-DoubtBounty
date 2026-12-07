@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtBounty — Campus Peer Learning</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Auth Section (Login / Register) -->
+    <section class="login-container" id="loginSection">
+        <div class="login-card">
+            <div class="logo">
+                <h2>Doubt<span>Bounty</span></h2>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" id="tabLoginBtn" role="tab" aria-selected="true">Login</button>
+                <button type="button" class="auth-tab" id="tabRegisterBtn" role="tab" aria-selected="false">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <h1>Welcome Back!</h1>
+                <p class="login-description">
+                    Login to continue your learning journey.
+                </p>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="primary-button" id="loginBtn">
+                    Login
+                </button>
+
+                <p id="loginMessage" class="login-message" role="alert"></p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" hidden>
+                <h1>Create Account</h1>
+                <p class="login-description">
+                    Join your campus community to ask and solve doubts.
+                </p>
+
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter your full name" required maxlength="150" autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" placeholder="Enter your email" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Password (min 8 characters)</label>
+                    <input type="password" id="regPassword" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="regCampus">Campus</label>
+                    <select id="regCampus" required>
+                        <option value="">Select your campus...</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="primary-button" id="registerBtn">
+                    Create Account
+                </button>
+
+                <p id="registerMessage" class="login-message" role="alert"></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main Application Shell -->
+    <div class="app-container" id="dashboardSection" hidden>
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <div class="logo">
+                    <h2>Doubt<span>Bounty</span></h2>
+                </div>
+                <button type="button" class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation">&times;</button>
+            </div>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <a href="#" class="nav-link active" data-view="dashboard">
+                    <span class="nav-icon">&#9635;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-link" data-view="explore">
+                    <span class="nav-icon">&#128269;</span>
+                    <span>Explore Doubts</span>
+                </a>
+                <a href="#" class="nav-link" data-view="my-doubts">
+                    <span class="nav-icon">&#128196;</span>
+                    <span>My Doubts</span>
+                </a>
+                <a href="#" class="nav-link" data-view="leaderboard">
+                    <span class="nav-icon">&#127942;</span>
+                    <span>Leaderboard</span>
+                </a>
+                <a href="#" class="nav-link" data-view="profile">
+                    <span class="nav-icon">&#128100;</span>
+                    <span>My Profile</span>
+                </a>
+                <a href="#" class="nav-link" data-view="digest">
+                    <span class="nav-icon">&#128202;</span>
+                    <span>Weekly Digest</span>
+                </a>
+                <a href="#" class="nav-link" data-view="moderation" id="navModeration" hidden>
+                    <span class="nav-icon">&#128737;</span>
+                    <span>Moderation</span>
+                </a>
+                <a href="#" class="nav-link" data-view="org-admin" id="navOrgAdmin" hidden>
+                    <span class="nav-icon">&#9881;</span>
+                    <span>Org Admin</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Learn Together,</p>
+                <p>Grow Together.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button type="button" class="icon-btn menu-toggle-btn" id="menuToggleBtn" aria-label="Open navigation">
+                        &#9776;
+                    </button>
+                    <div>
+                        <h2 id="pageTitle">Dashboard</h2>
+                        <p id="pageSubtitle">Welcome back! Ready to learn something new?</p>
+                    </div>
+                </div>
+
+                <div class="user-info">
+                    <div class="header-pill" id="headerBountyPill" title="Remaining weekly bounty points">
+                        <span class="pill-label">Weekly Bounty:</span>
+                        <strong id="headerBountyValue">--</strong>
+                    </div>
+
+                    <div class="notifications-wrapper">
+                        <button type="button" class="icon-btn notifications-btn" id="notificationsBtn" aria-label="Notifications" title="Notifications">
+                            &#128276;
+                            <span class="notif-badge" id="notifBadge" hidden>0</span>
+                        </button>
+                        <div class="notifications-dropdown" id="notificationsDropdown" hidden>
+                            <div class="notifications-header">
+                                <strong>Notifications</strong>
+                                <button type="button" class="text-btn" id="markAllReadBtn">Mark all read</button>
+                            </div>
+                            <div class="notifications-list" id="notificationsList">
+                                <p class="empty-state-sm">No unread notifications.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="user-chip" id="headerProfileBtn" title="View My Profile">
+                        <div class="user-avatar" id="userAvatar">S</div>
+                        <div class="user-meta">
+                            <span id="userName">Student</span>
+                            <small id="userCampusLabel">Campus</small>
+                        </div>
+                    </button>
+
+                    <button type="button" id="logoutBtn" class="logout-button">
+                        Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW: Dashboard -->
+            <section id="view-dashboard" class="view-section">
+                <div class="welcome-section">
+                    <div>
+                        <h1 id="welcomeHeading">Welcome to DoubtBounty!</h1>
+                        <p>Ask questions, share knowledge and earn rewards.</p>
+                    </div>
+                    <button type="button" class="primary-button" id="askDoubtBtn">
+                        + Ask a Doubt
+                    </button>
+                </div>
+
+                <!-- Statistics -->
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <p>Total Doubts</p>
+                        <h2 id="totalDoubts">--</h2>
+                        <span class="stat-hint">Across all campuses</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Accepted Answers</p>
+                        <h2 id="myAnswers">--</h2>
+                        <span class="stat-hint">Your accepted solutions</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Bounty Balance</p>
+                        <h2 id="bountyBalance">--</h2>
+                        <span class="stat-hint">Remaining this week</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>My Points</p>
+                        <h2 id="myPoints">--</h2>
+                        <span class="stat-hint">Total earned points</span>
+                    </div>
+                </div>
+
+                <!-- Subject Stats -->
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Subject Activity</h2>
+                            <p>Live open, solved, and unanswered backlog by subject.</p>
+                        </div>
+                    </div>
+                    <div class="subject-stats-grid" id="subjectStatsGrid">
+                        <p class="loading-message">Loading subject statistics...</p>
+                    </div>
+                </div>
+
+                <!-- Recent Doubts -->
+                <div class="doubts-section card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Recent Doubts</h2>
+                            <p>Explore questions from other learners.</p>
+                        </div>
+                        <a href="#" id="viewAllDoubts" class="text-link">View All &rarr;</a>
+                    </div>
+
+                    <div class="doubts-list" id="doubtsList">
+                        <p class="loading-message">Loading recent doubts...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Explore Doubts -->
+            <section id="view-explore" class="view-section" hidden>
+                <div class="card-section">
+                    <div class="filters-bar">
+                        <div class="search-box">
+                            <input type="search" id="exploreSearch" placeholder="Search doubts by title, description, or what was tried...">
+                            <button type="button" class="primary-button btn-sm" id="exploreSearchBtn">Search</button>
+                        </div>
+
+                        <div class="filters-row">
+                            <select id="exploreSubject" aria-label="Filter by subject">
+                                <option value="">All Subjects</option>
+                            </select>
+
+                            <select id="exploreCampus" aria-label="Filter by campus">
+                                <option value="">All Campuses</option>
+                            </select>
+
+                            <select id="exploreStatus" aria-label="Filter by status">
+                                <option value="">All Statuses</option>
+                                <option value="open">Open</option>
+                                <option value="solved">Solved</option>
+                                <option value="expired">Expired</option>
+                                <option value="withdrawn">Withdrawn</option>
+                                <option value="hidden" id="exploreHiddenOption" hidden>Hidden</option>
+                            </select>
+
+                            <select id="exploreSort" aria-label="Sort doubts">
+                                <option value="newest">Newest First</option>
+                                <option value="highest_bounty">Highest Bounty</option>
+                                <option value="most_answers">Most Answers</option>
+                            </select>
+
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="exploreUnanswered">
+                                <span>Unanswered only</span>
+                            </label>
+
+                            <button type="button" class="secondary-button btn-sm" id="clearFiltersBtn">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="results-meta">
+                        <span id="exploreResultsCount">0 doubts</span>
+                        <button type="button" class="primary-button btn-sm" id="exploreAskBtn">+ Ask a Doubt</button>
+                    </div>
+
+                    <div class="doubts-list" id="exploreDoubtsList">
+                        <p class="loading-message">Loading doubts...</p>
+                    </div>
+
+                    <div class="pagination-bar" id="explorePagination"></div>
+                </div>
+            </section>
+
+            <!-- VIEW: My Doubts -->
+            <section id="view-my-doubts" class="view-section" hidden>
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>My Doubts</h2>
+                            <p>Questions you have posted and their current status.</p>
+                        </div>
+                        <div class="header-actions">
+                            <select id="myDoubtsStatusFilter" aria-label="Filter my doubts by status">
+                                <option value="">All Statuses</option>
+                                <option value="open">Open</option>
+                                <option value="solved">Solved</option>
+                                <option value="expired">Expired</option>
+                                <option value="withdrawn">Withdrawn</option>
+                                <option value="hidden" id="exploreHiddenOption" hidden>Hidden</option>
+                            </select>
+                            <button type="button" class="primary-button btn-sm" id="myDoubtsAskBtn">+ Ask a Doubt</button>
+                        </div>
+                    </div>
+
+                    <div class="doubts-list" id="myDoubtsList">
+                        <p class="loading-message">Loading your doubts...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Doubt Details & Answers -->
+            <section id="view-doubt-detail" class="view-section" hidden>
+                <div class="detail-topbar">
+                    <button type="button" class="secondary-button btn-sm" id="backFromDetailBtn">
+                        &larr; Back
+                    </button>
+                </div>
+
+                <div id="doubtDetailContainer" class="card-section">
+                    <p class="loading-message">Loading doubt details...</p>
+                </div>
+
+                <div class="card-section" id="answersSection">
+                    <div class="section-header">
+                        <div>
+                            <h2 id="answersHeading">Answers</h2>
+                            <p>Helpful solutions from peers and mentors.</p>
+                        </div>
+                    </div>
+
+                    <div id="answersList" class="answers-list"></div>
+
+                    <form id="submitAnswerForm" class="answer-form" hidden>
+                        <h3>Your Answer</h3>
+                        <p class="form-hint">Provide a clear, detailed explanation (20–4000 characters).</p>
+                        <div class="form-group">
+                            <textarea id="answerBodyInput" rows="5" minlength="20" maxlength="4000" placeholder="Write your solution here..." required></textarea>
+                            <div class="char-counter" id="answerCharCounter">0 / 4000 (min 20)</div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="primary-button" id="submitAnswerBtn">Post Answer</button>
+                        </div>
+                        <p id="answerFormMessage" class="form-error" role="alert"></p>
+                    </form>
+                </div>
+            </section>
+
+            <!-- VIEW: Leaderboard -->
+            <section id="view-leaderboard" class="view-section" hidden>
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Weekly Leaderboard</h2>
+                            <p id="leaderboardWeekLabel">Top contributors for the current IST week.</p>
+                        </div>
+                    </div>
+
+                    <div class="filters-row leaderboard-filters">
+                        <input type="text" id="leaderboardWeek" placeholder="Week (e.g. 2026-W50)" aria-label="IST Week">
+                        <select id="leaderboardCampus" aria-label="Filter leaderboard by campus">
+                            <option value="">All Campuses</option>
+                        </select>
+                        <select id="leaderboardSubject" aria-label="Filter leaderboard by subject">
+                            <option value="">All Subjects</option>
+                        </select>
+                        <button type="button" class="primary-button btn-sm" id="leaderboardApplyBtn">Apply</button>
+                        <button type="button" class="secondary-button btn-sm" id="leaderboardResetBtn">Reset</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Student</th>
+                                    <th>Campus</th>
+                                    <th>Score</th>
+                                    <th>Accepted</th>
+                                    <th>Verified</th>
+                                    <th>Upvotes</th>
+                                    <th>Askers Helped</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody">
+                                <tr>
+                                    <td colspan="8" class="loading-message">Loading leaderboard...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination-bar" id="leaderboardPagination"></div>
+                </div>
+            </section>
+
+            <!-- VIEW: User Profile -->
+            <section id="view-profile" class="view-section" hidden>
+                <div class="detail-topbar" id="profileBackBar" hidden>
+                    <button type="button" class="secondary-button btn-sm" id="backToMyProfileBtn">
+                        &larr; Back to My Profile
+                    </button>
+                </div>
+
+                <div class="card-section profile-hero" id="profileHero">
+                    <p class="loading-message">Loading profile...</p>
+                </div>
+
+                <div class="profile-grid">
+                    <div class="card-section">
+                        <div class="section-header">
+                            <div>
+                                <h2>Top Subjects Helped</h2>
+                                <p>Subjects with accepted or verified answers.</p>
+                            </div>
+                        </div>
+                        <div id="profileTopSubjects" class="profile-list"></div>
+                    </div>
+
+                    <div class="card-section">
+                        <div class="section-header">
+                            <div>
+                                <h2>Recent Solved Doubts</h2>
+                                <p>Latest doubts solved by this user.</p>
+                            </div>
+                        </div>
+                        <div id="profileRecentSolved" class="profile-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Weekly Digest -->
+            <section id="view-digest" class="view-section" hidden>
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Weekly Digest</h2>
+                            <p>Summary of weekly doubt volume, resolution speed, top helpers, and top subjects.</p>
+                        </div>
+                    </div>
+
+                    <div class="filters-row leaderboard-filters">
+                        <input type="text" id="digestWeekInput" placeholder="Week (e.g. 2026-W50, optional)" aria-label="Digest IST Week">
+                        <select id="digestCampusSelect" aria-label="Digest Campus">
+                            <option value="">Organisation-wide</option>
+                        </select>
+                        <button type="button" class="primary-button btn-sm" id="loadDigestBtn">Load Digest</button>
+                        <button type="button" class="secondary-button btn-sm" id="generateDigestBtn" hidden>Generate / Regenerate Digest</button>
+                    </div>
+
+                    <div id="digestContent">
+                        <p class="loading-message">Select filters or click Load Digest to view the latest weekly digest.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Moderation (Campus Admin & Org Admin) -->
+            <section id="view-moderation" class="view-section" hidden>
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Open Abuse Reports</h2>
+                            <p id="moderationScopeHint">Review and resolve reported doubts and answers.</p>
+                        </div>
+                        <button type="button" class="secondary-button btn-sm" id="refreshModerationBtn">Refresh</button>
+                    </div>
+                    <div id="moderationReportsList" class="doubts-list">
+                        <p class="loading-message">Loading open reports...</p>
+                    </div>
+                </div>
+
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Collusion Flags</h2>
+                            <p>Pairs with reciprocal acceptances (&ge; 2 each) within the same IST week.</p>
+                        </div>
+                        <div class="header-actions">
+                            <input type="text" id="flagsWeekInput" placeholder="Week (optional)" aria-label="Collusion Flags Week">
+                            <button type="button" class="primary-button btn-sm" id="loadFlagsBtn">Load Flags</button>
+                        </div>
+                    </div>
+                    <div id="moderationFlagsList" class="doubts-list">
+                        <p class="loading-message">Loading collusion flags...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Org Admin -->
+            <section id="view-org-admin" class="view-section" hidden>
+                <div class="profile-grid">
+                    <div class="card-section">
+                        <div class="section-header">
+                            <div>
+                                <h2>Create Campus</h2>
+                                <p>Add a new campus to the organisation.</p>
+                            </div>
+                        </div>
+                        <form id="createCampusForm">
+                            <div class="form-group">
+                                <label for="newCampusName">Campus Name</label>
+                                <input type="text" id="newCampusName" maxlength="100" placeholder="e.g. Udaipur" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="newCampusLocation">Location (optional)</label>
+                                <input type="text" id="newCampusLocation" maxlength="150" placeholder="e.g. Rajasthan">
+                            </div>
+                            <button type="submit" class="primary-button btn-sm" id="createCampusBtn">Create Campus</button>
+                            <p id="createCampusMsg" class="form-error" role="alert"></p>
+                        </form>
+                    </div>
+
+                    <div class="card-section">
+                        <div class="section-header">
+                            <div>
+                                <h2>Create Subject</h2>
+                                <p>Add a new global study subject.</p>
+                            </div>
+                        </div>
+                        <form id="createSubjectForm">
+                            <div class="form-group">
+                                <label for="newSubjectName">Subject Name</label>
+                                <input type="text" id="newSubjectName" maxlength="100" placeholder="e.g. System Design" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="newSubjectSlug">Subject Slug</label>
+                                <input type="text" id="newSubjectSlug" maxlength="100" placeholder="e.g. system-design" required>
+                            </div>
+                            <button type="submit" class="primary-button btn-sm" id="createSubjectBtn">Create Subject</button>
+                            <p id="createSubjectMsg" class="form-error" role="alert"></p>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Manage Active Subjects</h2>
+                            <p>Deactivate active subjects or reactivate a subject by ID.</p>
+                        </div>
+                        <form id="reactivateSubjectForm" class="header-actions">
+                            <input type="number" id="reactivateSubjectId" min="1" placeholder="Subject ID" required aria-label="Subject ID to reactivate">
+                            <button type="submit" class="secondary-button btn-sm">Activate by ID</button>
+                        </form>
+                    </div>
+                    <div id="adminSubjectsList" class="profile-list"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal: Ask a Doubt -->
+    <div class="modal-overlay" id="askDoubtModal" hidden role="dialog" aria-modal="true" aria-labelledby="askDoubtModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="askDoubtModalTitle">Ask a Doubt</h2>
+                <button type="button" class="icon-btn" id="closeAskModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+
+            <form id="askDoubtForm">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="doubtSubject">Subject</label>
+                        <select id="doubtSubject" required>
+                            <option value="">Select subject...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doubtBounty">Bounty Points (1–10)</label>
+                        <input type="number" id="doubtBounty" min="1" max="10" value="3" required>
+                        <small class="form-hint" id="modalBountyHint">Weekly remaining: --</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="doubtTitle">Title (10–150 characters)</label>
+                    <input type="text" id="doubtTitle" minlength="10" maxlength="150" placeholder="Summarize your doubt clearly..." required>
+                    <div class="char-counter" id="titleCharCounter">0 / 150 (min 10)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="doubtDescription">Description (20–3000 characters)</label>
+                    <textarea id="doubtDescription" rows="4" minlength="20" maxlength="3000" placeholder="Explain the problem, context, and expected outcome..." required></textarea>
+                    <div class="char-counter" id="descCharCounter">0 / 3000 (min 20)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="doubtWhatTried">What I Tried (20–2000 characters)</label>
+                    <textarea id="doubtWhatTried" rows="3" minlength="20" maxlength="2000" placeholder="Describe your approach, code, or where you got stuck..." required></textarea>
+                    <div class="char-counter" id="triedCharCounter">0 / 2000 (min 20)</div>
+                </div>
+
+                <p id="askDoubtError" class="form-error" role="alert"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" id="cancelAskModalBtn">Cancel</button>
+                    <button type="submit" class="primary-button" id="submitDoubtBtn">Post Doubt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Report Content -->
+    <div class="modal-overlay" id="reportModal" hidden role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="reportModalTitle">Report Content</h2>
+                <button type="button" class="icon-btn" id="closeReportModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="reportForm">
+                <p class="form-hint" id="reportTargetLabel">Reporting item</p>
+                <div class="form-group">
+                    <label for="reportReasonInput">Reason (3–1000 characters)</label>
+                    <textarea id="reportReasonInput" rows="4" minlength="3" maxlength="1000" placeholder="Explain why this content violates guidelines..." required></textarea>
+                </div>
+                <p id="reportError" class="form-error" role="alert"></p>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" id="cancelReportModalBtn">Cancel</button>
+                    <button type="submit" class="danger-button" id="submitReportBtn">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>
